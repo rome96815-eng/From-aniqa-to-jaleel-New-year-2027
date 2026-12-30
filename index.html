@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Forever — AniqA for Jaleel</title>
+  <style>
+    :root {
+      --bg-1: #14091d;
+      --bg-2: #2b123d;
+      --card: rgba(36, 17, 52, 0.82);
+      --border: rgba(255, 190, 224, 0.22);
+      --text: #fff5fb;
+      --muted: #e2c6d9;
+      --accent: #ff6fb5;
+      --accent-2: #b388ff;
+      --glow: 0 12px 35px rgba(255, 111, 181, 0.28);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, var(--bg-2), var(--bg-1) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Lock Screen */
+    #lock-screen {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .lock-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 36px 28px;
+      text-align: center;
+      box-shadow: var(--glow);
+      backdrop-filter: blur(14px);
+    }
+
+    .lock-card h1 { font-size: 1.7rem; margin-bottom: 8px; }
+    .lock-card p { color: var(--muted); font-size: 0.95rem; margin-bottom: 22px; }
+
+    .lock-card input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 1rem;
+      text-align: center;
+      outline: none;
+      margin-bottom: 14px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 24px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: var(--glow);
+      transition: transform 0.18s ease, opacity 0.18s ease;
+    }
+
+    .btn:hover { transform: translateY(-2px); }
+    .btn.secondary {
+      background: rgba(255, 255, 255, 0.1);
+      box-shadow: none;
+      border: 1px solid var(--border);
+    }
+
+    #lock-error {
+      color: #ff9ec7;
+      font-size: 0.9rem;
+      min-height: 22px;
+      margin-top: 10px;
+    }
+
+    /* Main Layout */
+    main {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 36px 20px 64px;
+      display: grid;
+      gap: 28px;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 32px 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      box-shadow: var(--glow);
+    }
+
+    .hero h2 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin-bottom: 10px; }
+    .hero p { color: var(--muted); margin-bottom: 22px; }
+
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(68px, 1fr));
+      gap: 12px;
+      max-width: 480px;
+      margin: 0 auto 22px;
+    }
+
+    .time-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 8px;
+    }
+
+    .time-box span { display: block; font-size: 1.5rem; font-weight: 700; }
+    .time-box small { color: var(--muted); font-size: 0.78rem; }
+
+    section.card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 26px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+    }
+
+    section.card h3 {
+      font-size: 1.35rem;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    /* 2 Static Photo Slots */
+    .photo-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .photo-slot {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      aspect-ratio: 4 / 5;
+      display: grid;
+      place-items: center;
+    }
+
+    .photo-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Opening Letter Box + Auto-Type */
+    .letter-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .envelope-box {
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 24px;
+      min-height: 210px;
+      cursor: pointer;
+      transition: border-color 0.25s ease;
+    }
+
+    .envelope-box.open { border-color: var(--accent); }
+
+    .letter-text {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.18rem, 2.6vw, 1.52rem);
+      line-height: 1.75;
+      color: #fff8fc;
+      white-space: pre-line;
+    }
+
+    /* Spin Wheel */
+    .wheel-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .pointer {
+      width: 0;
+      height: 0;
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-top: 24px solid var(--accent);
+      margin-bottom: -10px;
+      z-index: 2;
+    }
+
+    canvas#wheel {
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      border: 4px solid rgba(255, 255, 255, 0.25);
+      transition: transform 3.4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+    }
+
+    #wheel-result {
+      min-height: 26px;
+      color: #ffd0e8;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    /* Messages & Promises */
+    .msg-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .msg-bubble {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .finale { text-align: center; position: relative; overflow: hidden; }
+    canvas#fireworks {
+      width: 100%;
+      height: 210px;
+      display: block;
+      border-radius: 18px;
+      background: rgba(10, 4, 16, 0.6);
+      margin-bottom: 14px;
+    }
+
+    /* Signature Footer */
+    footer.sig-footer {
+      max-width: 880px;
+      margin: 0 auto 44px;
+      padding: 0 20px;
+    }
+
+    .sig-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 22px 18px;
+      text-align: center;
+      box-shadow: var(--glow);
+    }
+
+    .sig-badge {
+      display: inline-block;
+      padding: 9px 22px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), #ff94c2);
+      color: #fff;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      margin-bottom: 10px;
+    }
+
+    .sig-box p { color: var(--muted); font-size: 0.95rem; }
+
+    @media (max-width: 600px) {
+      .photo-pair { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Password Lock Screen -->
+  <div id="lock-screen">
+    <div class="lock-card">
+      <h1>For Jaleel</h1>
+      <p>From AniqA — enter the secret word to unlock.</p>
+      <input id="pw-input" type="password" placeholder="Type secret word..." autocomplete="off" />
+      <button class="btn" id="unlock-btn" type="button">Unlock</button>
+      <div id="lock-error"></div>
+    </div>
+  </div>
+
+  <!-- Main Surprise -->
+  <main id="app" class="hidden">
+    <header class="hero">
+      <h2>AniqA &amp; Jaleel</h2>
+      <p>Every moment with you feels like home.</p>
+      <div class="countdown" aria-label="Countdown">
+        <div class="time-box"><span id="cd-days">00</span><small>Days</small></div>
+        <div class="time-box"><span id="cd-hours">00</span><small>Hours</small></div>
+        <div class="time-box"><span id="cd-mins">00</span><small>Mins</small></div>
+        <div class="time-box"><span id="cd-secs">00</span><small>Secs</small></div>
+      </div>
+      <div class="letter-controls">
+        <button class="btn" id="audio-toggle" type="button">Play Song</button>
+        <button class="btn secondary" id="mute-toggle" type="button">Mute</button>
+      </div>
+      <audio id="bg-audio" src="music.mp3" loop preload="metadata"></audio>
+    </header>
+
+    <!-- 2 Static Photo Slots -->
+    <section class="card">
+      <h3>Us</h3>
+      <div class="photo-pair">
+        <div class="photo-slot"><img src="photo1.jpg" alt="AniqA and Jaleel photo 1" /></div>
+        <div class="photo-slot"><img src="photo2.jpg" alt="AniqA and Jaleel photo 2" /></div>
+      </div>
+    </section>
+
+    <!-- Opening Letter Box + Auto-Type Letters -->
+    <section class="card">
+      <h3>Letters for Jaleel</h3>
+      <div class="letter-controls">
+        <button class="btn secondary" data-letter="0" type="button">Letter 1</button>
+        <button class="btn secondary" data-letter="1" type="button">Letter 2</button>
+        <button class="btn secondary" data-letter="2" type="button">Letter 3</button>
+      </div>
+      <div class="envelope-box" id="envelope-box" title="Click to open & auto-type">
+        <div class="letter-text" id="letter-output">Tap here to open your letter...</div>
+      </div>
+    </section>
+
+    <!-- Spin the Wheel -->
+    <section class="card">
+      <h3>Spin the Wheel</h3>
+      <div class="wheel-wrap">
+        <div class="pointer"></div>
+        <canvas id="wheel" width="280" height="280"></canvas>
+        <button class="btn" id="spin-btn" type="button">Spin</button>
+        <div id="wheel-result"></div>
+      </div>
+    </section>
+
+    <!-- Messages -->
+    <section class="card">
+      <h3>Little Notes</h3>
+      <div class="msg-grid">
+        <div class="msg-bubble">“Out of every story in the world, mine with you is my favorite.”</div>
+        <div class="msg-bubble">“Your voice still turns my busiest days into calm.”</div>
+        <div class="msg-bubble">“Here’s to more laughs, late talks, and forever.”</div>
+      </div>
+    </section>
+
+    <!-- Fireworks Finale -->
+    <section class="card finale">
+      <h3>Always Yours</h3>
+      <canvas id="fireworks" width="800" height="210"></canvas>
+      <button class="btn" id="celebrate-btn" type="button">Launch Fireworks</button>
+    </section>
+  </main>
+
+  <footer class="sig-footer">
+    <div class="sig-box">
+      <div class="sig-badge">✨ @codedby.romii ✨</div>
+      <p>Follow our Instagram and TikTok account: @codedby.romii • TikTok</p>
+    </div>
+  </footer>
+
+  <script>
+    // Config
+    const SECRET_WORD = "forever";
+    const TARGET_DATE = new Date("2027-02-14T00:00:00").getTime();
+
+    const LETTERS = [
+      "Jaleel,\n\nFrom AniqA — thank you for being my constant calm, my safest place, and the easiest yes my heart has ever known.",
+      "Jaleel,\n\nEven in silence, knowing you’re there changes everything. I’m grateful for every memory we’ve kept and every one ahead.",
+      "Jaleel,\n\nNo matter how seasons change, my dua stays the same: your peace, your smile, and us—always."
+    ];
+
+    const WHEEL_ITEMS = [
+      "Late Night Call",
+      "Chai & Talks",
+      "Voice Note Confession",
+      "Sunset Drive",
+      "One Pending Treat",
+      "Favorite Song Share"
+    ];
+
+    // Lock screen
+    const lockScreen = document.getElementById("lock-screen");
+    const app = document.getElementById("app");
+    const pwInput = document.getElementById("pw-input");
+    const lockError = document.getElementById("lock-error");
+
+    function unlock() {
+      const val = pwInput.value.trim().toLowerCase();
+      if (val === SECRET_WORD) {
+        lockScreen.classList.add("hidden");
+        app.classList.remove("hidden");
+        openLetter(0);
+        launchFireworks();
+      } else {
+        lockError.textContent = "Not quite — try the secret word.";
+      }
+    }
+
+    document.getElementById("unlock-btn").addEventListener("click", unlock);
+    pwInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") unlock();
+    });
+
+    // Countdown
+    function updateCountdown() {
+      const diff = Math.max(0, TARGET_DATE - Date.now());
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff / 3600000) % 24);
+      const m = Math.floor((diff / 60000) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+      document.getElementById("cd-days").textContent = String(d).padStart(2, "0");
+      document.getElementById("cd-hours").textContent = String(h).padStart(2, "0");
+      document.getElementById("cd-mins").textContent = String(m).padStart(2, "0");
+      document.getElementById("cd-secs").textContent = String(s).padStart(2, "0");
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // Audio controls (music.mp3)
+    const audio = document.getElementById("bg-audio");
+    const audioToggle = document.getElementById("audio-toggle");
+    const muteToggle = document.getElementById("mute-toggle");
+
+    audioToggle.addEventListener("click", async () => {
+      if (audio.paused) {
+        try {
+          await audio.play();
+          audioToggle.textContent = "Pause Song";
+        } catch {
+          audioToggle.textContent = "Add music.mp3";
+        }
+      } else {
+        audio.pause();
+        audioToggle.textContent = "Play Song";
+      }
+    });
+
+    muteToggle.addEventListener("click", () => {
+      audio.muted = !audio.muted;
+      muteToggle.textContent = audio.muted ? "Unmute" : "Mute";
+    });
+
+    // Letter box + auto-type
+    const envelopeBox = document.getElementById("envelope-box");
+    const letterOutput = document.getElementById("letter-output");
+    let currentLetter = 0;
+    let typeTimer = null;
+
+    function openLetter(index) {
+      currentLetter = index;
+      envelopeBox.classList.add("open");
+      clearInterval(typeTimer);
+      const text = LETTERS[index];
+      letterOutput.textContent = "";
+      let i = 0;
+      typeTimer = setInterval(() => {
+        letterOutput.textContent += text.charAt(i);
+        i++;
+        if (i >= text.length) clearInterval(typeTimer);
+      }, 28);
+    }
+
+    envelopeBox.addEventListener("click", () => openLetter(currentLetter));
+    document.querySelectorAll("[data-letter]").forEach((btn) => {
+      btn.addEventListener("click", () => openLetter(Number(btn.dataset.letter)));
+    });
+
+    // Spin Wheel
+    const wheelCanvas = document.getElementById("wheel");
+    const wctx = wheelCanvas.getContext("2d");
+    const colors = ["#ff6fb5", "#8e54e9", "#ff94c2", "#6a3093", "#f857a6", "#9d50bb"];
+    const sliceAngle = (Math.PI * 2) / WHEEL_ITEMS.length;
+
+    function drawWheel() {
+      WHEEL_ITEMS.forEach((label, i) => {
+        const start = i * sliceAngle;
+        wctx.beginPath();
+        wctx.moveTo(140, 140);
+        wctx.arc(140, 140, 136, start, start + sliceAngle);
+        wctx.fillStyle = colors[i % colors.length];
+        wctx.fill();
+
+        wctx.save();
+        wctx.translate(140, 140);
+        wctx.rotate(start + sliceAngle / 2);
+        wctx.fillStyle = "#fff";
+        wctx.font = "600 12px system-ui, sans-serif";
+        wctx.textAlign = "right";
+        wctx.fillText(label, 124, 4);
+        wctx.restore();
+      });
+    }
+    drawWheel();
+
+    let wheelAngle = 0;
+    document.getElementById("spin-btn").addEventListener("click", () => {
+      const idx = Math.floor(Math.random() * WHEEL_ITEMS.length);
+      const extra = 360 * 5 + Math.floor(Math.random() * 360);
+      wheelAngle += extra;
+      wheelCanvas.style.transform = `rotate(${wheelAngle}deg)`;
+      document.getElementById("wheel-result").textContent = "Spinning...";
+      setTimeout(() => {
+        document.getElementById("wheel-result").textContent = `Picked: ${WHEEL_ITEMS[idx]}`;
+      }, 3450);
+    });
+
+    // Fireworks
+    const fwCanvas = document.getElementById("fireworks");
+    const fctx = fwCanvas.getContext("2d");
+    let particles = [];
+
+    function launchFireworks() {
+      for (let b = 0; b < 4; b++) {
+        const cx = 120 + Math.random() * (fwCanvas.width - 240);
+        const cy = 45 + Math.random() * 90;
+        const hue = Math.floor(Math.random() * 360);
+        for (let i = 0; i < 28; i++) {
+          const angle = (Math.PI * 2 * i) / 28;
+          const speed = 1.2 + Math.random() * 3.2;
+          particles.push({
+            x: cx, y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            color: `hsl(${hue}, 95%, 68%)`
+          });
+        }
+      }
+    }
+
+    document.getElementById("celebrate-btn").addEventListener("click", launchFireworks);
+
+    function animFireworks() {
+      fctx.fillStyle = "rgba(10, 4, 16, 0.22)";
+      fctx.fillRect(0, 0, fwCanvas.width, fwCanvas.height);
+      particles = particles.filter((p) => p.alpha > 0.02);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.04;
+        p.alpha *= 0.965;
+        fctx.globalAlpha = p.alpha;
+        fctx.fillStyle = p.color;
+        fctx.beginPath();
+        fctx.arc(p.x, p.y, 2.8, 0, Math.PI * 2);
+        fctx.fill();
+      }
+      fctx.globalAlpha = 1;
+      requestAnimationFrame(animFireworks);
+    }
+    animFireworks();
+  </script>
+</body>
+</html>
